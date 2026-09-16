@@ -166,7 +166,15 @@ class DesktopWelcomePage extends StatelessWidget {
                 size: 16, color: UiColor.of(context).faint)
           ])));
 
-  Widget _item(
+  Widget _item(BuildContext context, String title, IconData icon, bool selected,
+          VoidCallback onTap) =>
+      navItem(context, title, icon, selected, onTap);
+
+  /// One row of the rail. Public because the device page contributes a row of
+  /// its own and there is only one shape for a selected item: the tint, the
+  /// blue bar, the height. A second implementation of it is what made the
+  /// selected device look pasted on.
+  static Widget navItem(
       BuildContext context,
           String title, IconData icon, bool selected, VoidCallback onTap) =>
       Padding(
@@ -196,8 +204,11 @@ class DesktopWelcomePage extends StatelessWidget {
                         const SizedBox(width: UiSpace.sidebarIconGap),
                         Expanded(
                             child: Text(title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: selected
                                     ? UiType.of(context).sidebarItemSelected
                                     : UiType.of(context).sidebarItem)),
+                        const SizedBox(width: UiSpace.s2),
                       ])))));
 }

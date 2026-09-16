@@ -87,16 +87,12 @@ class _DesktopDevicePageState extends State<DesktopDevicePage> {
     return DesktopWelcomePage(
       onLogin: widget.onLogin, onSettings: widget.onSettings, onDevices: widget.onBack,
       onAssistance: widget.onAssistance, onFavorites: widget.onFavorites,
-      // Literal until the shell moves: this is the selected item in the same
-      // rail, and it has to match the nav item's selected colour there.
-      deviceItem: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 6),
-        decoration: BoxDecoration(color: const Color(0xffe2e8ec), borderRadius: BorderRadius.circular(5)),
-        child: ListTile(dense: true,
-          leading: Icon(Icons.desktop_windows_outlined, color: DesktopWelcomePage.blue, size: 21),
-          title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text(status, style: const TextStyle(fontSize: 11)),
-          selected: true, onTap: () {})),
+      // The same row the rail draws for everything else. It used to be a
+      // ListTile in a hard-coded box with the status on a second line, which
+      // made the selected device taller and a different colour from the
+      // selected item above it. The status is in the header to the right.
+      deviceItem: DesktopWelcomePage.navItem(
+          context, name, Icons.desktop_windows_outlined, true, () {}),
       header: Row(children: [
         Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(color: ui.inverseSurface, borderRadius: BorderRadius.circular(20)),
