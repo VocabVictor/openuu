@@ -71,6 +71,7 @@ class _DesktopDevicePageState extends State<DesktopDevicePage> {
   @override
   Widget build(BuildContext context) {
     final ui = UiColor.of(context);
+    final type = UiType.of(context);
     final name = widget.name;
     final id = widget.id;
     final onQuickLaunch = widget.onQuickLaunch;
@@ -118,10 +119,13 @@ class _DesktopDevicePageState extends State<DesktopDevicePage> {
                 DeviceActionBar(id: id, onFiles: widget.onFiles, onWatch: widget.onWatch,
                   onTerminal: widget.onTerminal, onTunnel: widget.onTunnel),
               ])),
-            // The panel is a titled card of its own, like the preview above it;
-            // a second heading outside it said "Quick launch" twice.
+            // The heading sits outside the card: the card itself is either a
+            // dashed placeholder or a grid of shortcuts, and neither wants a
+            // title bar of its own.
             if (onQuickLaunch != null) ...[
               const SizedBox(height: 22),
+              Text(translate('Quick launch'), style: type.groupTitle),
+              const SizedBox(height: UiSpace.s3),
               QuickLaunchPanel(peer: id, onOpen: onQuickLaunch),
             ],
           ]));

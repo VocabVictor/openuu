@@ -4,6 +4,7 @@ import '../../models/platform.dart';
 import '../../models/model.dart';
 import '../../models/quick_launch.dart';
 import '../../common.dart';
+import 'dashed_box.dart';
 import 'ui_tokens.dart';
 
 const _shortcutKey = 'quick-launch-items';
@@ -24,6 +25,10 @@ class QuickLaunchPanel extends StatefulWidget {
   @override
   State<QuickLaunchPanel> createState() => _QuickLaunchPanelState();
 }
+/// Tall enough to read as a drop area rather than as a button with a box
+/// round it, and close to the height the filled card settles at with one row.
+const double _emptyHeight = 148;
+
 class _QuickLaunchPanelState extends State<QuickLaunchPanel> {
   List<Map<String, dynamic>> apps = [];
   @override
@@ -32,39 +37,59 @@ class _QuickLaunchPanelState extends State<QuickLaunchPanel> {
     final loaded = await _load(widget.peer);
     if (mounted) setState(() => apps = loaded);
   }
-  Widget _header() => SizedBox(
-        height: UiSpace.sectionCardHeaderHeight,
-        child: Row(children: [
-          Expanded(child: Text(translate('Quick launch'), style: UiType.sectionTitle)),
-          IconButton(
-              onPressed: _reload,
-              tooltip: translate('Refresh shortcuts'),
-              iconSize: UiSpace.rowActionIconSize,
-              constraints: const BoxConstraints.tightFor(
-                  width: UiSpace.rowActionHitSize,
-                  height: UiSpace.rowActionHitSize),
-              padding: EdgeInsets.zero,
-              icon: Icon(Icons.refresh, color: UiColor.of(context).muted)),
-        ]),
+  /// Only once there is something to refresh. An empty panel is a placeholder
+  /// that says "add one"; a control in its corner turns it back into a panel.
+  Widget _refresh() => Align(
+        alignment: Alignment.topRight,
+        child: IconButton(
+            onPressed: _reload,
+            tooltip: translate('Refresh shortcuts'),
+            iconSize: UiSpace.rowActionIconSize,
+            constraints: const BoxConstraints.tightFor(
+                width: UiSpace.rowActionHitSize,
+                height: UiSpace.rowActionHitSize),
+            padding: EdgeInsets.zero,
+            icon: Icon(Icons.refresh, color: UiColor.of(context).muted)),
       );
 
-  /// An empty panel is one button and no explanation of what it adds, so it
-  /// says what a shortcut is for before offering to make one.
-  Widget _empty() => Padding(
-        padding: const EdgeInsets.only(bottom: UiSpace.s3),
-        child: Text(translate('quick-launch-empty-tip'), style: UiType.caption),
-      );
+  /// The empty state is the whole card: a dashed outline round one muted
+  /// button, so it reads as a place for something rather than as a panel that
+  /// happens to be empty.
+  Widget _empty(BuildContext context) {
+    final ui = UiColor.of(context);
+    return DashedBox(
+      color: ui.border,
+      radius: UiSpace.sectionCardRadius,
+      child: SizedBox(
+        height: _emptyHeight,
+        width: double.infinity,
+        child: TextButton(
+          onPressed: () => widget.onOpen(''),
+          style: TextButton.styleFrom(
+              foregroundColor: ui.muted,
+              shape: RoundedRectangleBorder(
+                  borderRadius:
+                      BorderRadius.circular(UiSpace.sectionCardRadius))),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.add, size: 30, color: ui.muted),
+            const SizedBox(height: UiSpace.s2),
+            Text(translate('Add'), style: UiType.of(context).caption),
+          ]),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (apps.isEmpty) return _empty(context);
     return Container(width: double.infinity,
       padding: const EdgeInsets.all(UiSpace.sectionCardPadding),
       decoration: BoxDecoration(
         border: Border.all(color: UiColor.of(context).border),
         borderRadius: BorderRadius.circular(UiSpace.sectionCardRadius)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _header(),
-        if (apps.isEmpty) _empty(),
+        _refresh(),
         Wrap(spacing: 12, runSpacing: 12, children: [
         for (var i = 0; i < apps.length; i++) SizedBox(width: 132, child: Column(children: [
           TextButton(onPressed: () { final app = Map<String, dynamic>.from(apps[i])..remove('icon'); widget.onOpen(jsonEncode(app)); }, child: Column(children: [
