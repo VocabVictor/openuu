@@ -118,10 +118,12 @@ class _DesktopDevicePageState extends State<DesktopDevicePage> {
                 DeviceActionBar(id: id, onFiles: widget.onFiles, onWatch: widget.onWatch,
                   onTerminal: widget.onTerminal, onTunnel: widget.onTunnel),
               ])),
-            const SizedBox(height: 22),
-            Text(translate('Quick launch'), style: const TextStyle(fontSize: 16)),
-            const SizedBox(height: 10),
-            if (onQuickLaunch != null) QuickLaunchPanel(peer: id, onOpen: onQuickLaunch),
+            // The panel is a titled card of its own, like the preview above it;
+            // a second heading outside it said "Quick launch" twice.
+            if (onQuickLaunch != null) ...[
+              const SizedBox(height: 22),
+              QuickLaunchPanel(peer: id, onOpen: onQuickLaunch),
+            ],
           ]));
       }),
     );
