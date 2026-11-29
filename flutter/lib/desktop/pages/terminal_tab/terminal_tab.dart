@@ -197,7 +197,13 @@ class _TerminalTabPageState extends State<TerminalTabPage> {
     final entries = _sessionEntries();
     final ready = entries.any((entry) => entry.connected);
     // Keep terminal pages mounted; authentication and PTY lifetimes remain unchanged.
-    final child = Stack(children: [
+    //
+    // `fit: StackFit.expand` is load-bearing. The terminal is the only
+    // non-positioned child, and it is `Offstage` exactly when the sessions page
+    // is shown -- an offstage child takes no space, so the Stack sized itself to
+    // nothing and `Positioned.fill` had nothing to fill. The sessions page was
+    // built and laid out into a zero box: a blank window, no error anywhere.
+    final child = Stack(fit: StackFit.expand, children: [
       ExcludeFocus(excluding: _showSessions && ready,
         child: Offstage(offstage: _showSessions && ready, child: terminal)),
       if (_showSessions && ready) Positioned.fill(child: TerminalSessionsPage(
