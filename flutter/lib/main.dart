@@ -6,6 +6,7 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:openuu/common/dart_errors.dart';
 import 'package:openuu/common/widgets/overlay.dart';
 import 'package:openuu/desktop/pages/tab.dart';
 import 'package:openuu/desktop/pages/install.dart';
@@ -42,6 +43,9 @@ late List<String> kBootArgs;
 Future<void> main(List<String> args) async {
   earlyAssert();
   WidgetsFlutterBinding.ensureInitialized();
+  // Before anything can throw. In release a widget that throws renders as an
+  // empty box, so without this a blank window is all the evidence there is.
+  DartErrors.install(args.isEmpty ? 'main' : args.first);
 
   debugPrint("launch args: $args");
   kBootArgs = List.from(args);
